@@ -9,10 +9,13 @@ function percentageOfLimit(usage, limit) {
 }
 
 function resetTimeDetails(limitReset, capturedAt) {
-  const resetAt = Date.parse(limitReset);
   const capturedAtMs = Date.parse(capturedAt);
+  if (!Number.isFinite(capturedAtMs)) {
+    return { secondsRemaining: null, resetsAt: null };
+  }
 
-  if (!Number.isFinite(resetAt) || !Number.isFinite(capturedAtMs)) {
+  const resetAt = nextResetAt(limitReset, capturedAtMs);
+  if (!Number.isFinite(resetAt)) {
     return { secondsRemaining: null, resetsAt: null };
   }
 
@@ -30,6 +33,26 @@ function resetTimeDetails(limitReset, capturedAt) {
     secondsRemaining: Math.max(0, Math.ceil((resetAt - capturedAtMs) / 1000)),
     resetsAt,
   };
+}
+
+function nextResetAt(limitReset, capturedAtMs) {
+  const capturedAt = new Date(capturedAtMs);
+  const year = capturedAt.getUTCFullYear();
+  const month = capturedAt.getUTCMonth();
+  const day = capturedAt.getUTCDate();
+
+  switch (limitReset) {
+    case "daily":
+      return Date.UTC(year, month, day + 1);
+    case "weekly": {
+      const daysUntilMonday = ((8 - capturedAt.getUTCDay()) % 7) || 7;
+      return Date.UTC(year, month, day + daysUntilMonday);
+    }
+    case "monthly":
+      return Date.UTC(year, month + 1, 1);
+    default:
+      return Date.parse(limitReset);
+  }
 }
 
 function normalizeKeyInfo(raw) {
