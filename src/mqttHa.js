@@ -62,6 +62,19 @@ const SENSOR_DEFS = [
     "mdi:chart-donut-outline",
   ],
   [
+    "monthly_limit_reset_in",
+    "OpenRouter Monthly Limit Reset In",
+    "s",
+    "mdi:timer-sand",
+    "duration",
+  ],
+  [
+    "monthly_limit_resets_at",
+    "OpenRouter Monthly Limit Resets At",
+    null,
+    "mdi:calendar-clock",
+  ],
+  [
     "key_limit_reset",
     "OpenRouter Key Limit Reset",
     null,
@@ -100,7 +113,7 @@ export async function publishDiscovery(client, config, state) {
     model: "Key Usage Bridge",
   };
 
-  for (const [key, name, unit, icon] of SENSOR_DEFS) {
+  for (const [key, name, unit, icon, deviceClass] of SENSOR_DEFS) {
     const topic = discoveryTopic(config, key);
 
     // An empty retained discovery config tells Home Assistant to remove an
@@ -122,6 +135,7 @@ export async function publishDiscovery(client, config, state) {
     };
 
     if (unit) payload.unit_of_measurement = unit;
+    if (deviceClass) payload.device_class = deviceClass;
 
     await publish(client, topic, payload, true);
   }

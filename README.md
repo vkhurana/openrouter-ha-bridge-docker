@@ -45,6 +45,8 @@ The bridge publishes these sensors:
 | `OpenRouter Per-Key Remaining` | `$46.58` |
 | `OpenRouter Monthly Limit Used` | `25%` |
 | `OpenRouter Monthly Limit Remaining` | `75%` |
+| `OpenRouter Monthly Limit Reset In` | `129600 s` |
+| `OpenRouter Monthly Limit Resets At` | `Aug 6, 2026, 12:00 PM UTC` |
 | `OpenRouter Key Limit Reset` | `2025-01-15T00:00:00Z` |
 
 All sensor values come from the retained JSON state payload on `openrouter/usage/state`, with bridge availability published on `openrouter/usage/availability`.

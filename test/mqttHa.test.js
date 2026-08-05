@@ -64,3 +64,25 @@ test("flattenForMqtt omits monthly limit percentages without a positive limit", 
   assert.equal(state.monthly_limit_percent_used, null);
   assert.equal(state.monthly_limit_percent_remaining, null);
 });
+
+test("flattenForMqtt derives reset duration and a human-readable reset time", () => {
+  const state = flattenForMqtt({
+    source: "openrouter_api",
+    captured_at: "2026-08-05T00:00:00.000Z",
+    key: {
+      label: "monthly-key",
+      is_free_tier: false,
+      usage: 30,
+      usage_daily: 2,
+      usage_weekly: 10,
+      usage_monthly: 12.5,
+      limit: 50,
+      limit_remaining: 20,
+      limit_reset: "2026-08-06T12:00:00.000Z",
+    },
+  });
+
+  assert.equal(state.monthly_limit_reset_in, 129600);
+  assert.match(state.monthly_limit_resets_at, /Aug 6, 2026/);
+  assert.match(state.monthly_limit_resets_at, /UTC/);
+});

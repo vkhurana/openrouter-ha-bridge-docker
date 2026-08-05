@@ -8,6 +8,30 @@ function percentageOfLimit(usage, limit) {
   return Number(((usage / limit) * 100).toFixed(2));
 }
 
+function resetTimeDetails(limitReset, capturedAt) {
+  const resetAt = Date.parse(limitReset);
+  const capturedAtMs = Date.parse(capturedAt);
+
+  if (!Number.isFinite(resetAt) || !Number.isFinite(capturedAtMs)) {
+    return { secondsRemaining: null, resetsAt: null };
+  }
+
+  const resetsAt = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
+  }).format(new Date(resetAt));
+
+  return {
+    secondsRemaining: Math.max(0, Math.ceil((resetAt - capturedAtMs) / 1000)),
+    resetsAt,
+  };
+}
+
 function normalizeKeyInfo(raw) {
   const data = raw?.data ?? raw;
   if (!data) return null;
@@ -66,6 +90,10 @@ export async function fetchOpenrouterKey(config) {
 export function flattenForMqtt(snapshot) {
   const k = snapshot.key;
   const monthlyLimitPercentUsed = percentageOfLimit(k.usage_monthly, k.limit);
+  const monthlyLimitReset = resetTimeDetails(
+    k.limit_reset,
+    snapshot.captured_at
+  );
 
   return {
     source: snapshot.source,
@@ -84,5 +112,7 @@ export function flattenForMqtt(snapshot) {
       monthlyLimitPercentUsed == null
         ? null
         : Number((100 - monthlyLimitPercentUsed).toFixed(2)),
+    monthly_limit_reset_in: monthlyLimitReset.secondsRemaining,
+    monthly_limit_resets_at: monthlyLimitReset.resetsAt,
   };
 }
