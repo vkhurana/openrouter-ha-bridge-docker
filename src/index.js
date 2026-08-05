@@ -50,9 +50,7 @@ async function pollOnce() {
     await publishAvailability(client, config, "online");
     await publishState(client, config, state);
 
-    console.log(
-      `Published OpenRouter usage: $${state.usage_all_time} all-time, $${state.usage_daily} today, $${state.usage_weekly} this week, $${state.usage_monthly} this month.`
-    );
+    console.log(`Published OpenRouter sensor state: ${JSON.stringify(state)}`);
   } catch (error) {
     await publishAvailability(client, config, "offline").catch(() => {});
     console.error(`Poll failed: ${error.message}`);
