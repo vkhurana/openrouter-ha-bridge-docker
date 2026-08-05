@@ -57,10 +57,10 @@ const SENSOR_DEFS = [
   ],
 ];
 
-export function createMqttClient(config) {
-  return new SimpleMqttClient(config.mqtt.url, {
-    username: config.mqtt.username,
-    password: config.mqtt.password,
+export function createMqttClient(mqttConfig) {
+  return new SimpleMqttClient(mqttConfig.url, {
+    username: mqttConfig.username,
+    password: mqttConfig.password,
   });
 }
 
