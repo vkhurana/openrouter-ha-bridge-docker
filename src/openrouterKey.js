@@ -1,0 +1,74 @@
+const KEY_URL = "https://openrouter.ai/api/v1/key";
+
+function normalizeKeyInfo(raw) {
+  const data = raw?.data ?? raw;
+  if (!data) return null;
+
+  return {
+    label: data.label ?? null,
+    limit: data.limit !== null && data.limit !== undefined ? Number(data.limit) : null,
+    limit_reset: data.limit_reset ?? null,
+    limit_remaining:
+      data.limit_remaining !== null && data.limit_remaining !== undefined
+        ? Number(data.limit_remaining)
+        : null,
+    usage: data.usage !== null && data.usage !== undefined ? Number(data.usage) : 0,
+    usage_daily:
+      data.usage_daily !== null && data.usage_daily !== undefined
+        ? Number(data.usage_daily)
+        : 0,
+    usage_weekly:
+      data.usage_weekly !== null && data.usage_weekly !== undefined
+        ? Number(data.usage_weekly)
+        : 0,
+    usage_monthly:
+      data.usage_monthly !== null && data.usage_monthly !== undefined
+        ? Number(data.usage_monthly)
+        : 0,
+    is_free_tier: Boolean(data.is_free_tier),
+  };
+}
+
+export async function fetchOpenrouterKey(config) {
+  const res = await fetch(config.keyUrl, {
+    headers: { Authorization: `Bearer ${config.apiKey}` },
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(
+      `OpenRouter key request failed: HTTP ${res.status} ${body}`
+    );
+  }
+
+  const snapshot = await res.json();
+  const keyInfo = normalizeKeyInfo(snapshot);
+
+  if (!keyInfo) {
+    throw new Error("OpenRouter key response missing 'data' field.");
+  }
+
+  return {
+    source: "openrouter_api",
+    captured_at: new Date().toISOString(),
+    key: keyInfo,
+  };
+}
+
+export function flattenForMqtt(snapshot) {
+  const k = snapshot.key;
+
+  return {
+    source: snapshot.source,
+    captured_at: snapshot.captured_at,
+    key_label: k.label,
+    key_is_free_tier: k.is_free_tier,
+    usage_all_time: k.usage,
+    usage_daily: k.usage_daily,
+    usage_weekly: k.usage_weekly,
+    usage_monthly: k.usage_monthly,
+    key_limit: k.limit,
+    key_limit_remaining: k.limit_remaining,
+    key_limit_reset: k.limit_reset,
+  };
+}

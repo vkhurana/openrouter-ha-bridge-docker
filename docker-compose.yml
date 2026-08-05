@@ -1,0 +1,17 @@
+services:
+  openrouter-ha-bridge:
+    build: .
+    container_name: openrouter-ha-bridge
+    restart: unless-stopped
+    # env_file:
+    #   - .env
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      MQTT_URL: ${MQTT_URL}
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      POLL_SECONDS: ${POLL_SECONDS}
+      MQTT_BASE_TOPIC: ${MQTT_BASE_TOPIC}
+      HA_DISCOVERY_PREFIX: ${HA_DISCOVERY_PREFIX}
+      DEVICE_ID: ${DEVICE_ID}
+      DEVICE_NAME: ${DEVICE_NAME}
