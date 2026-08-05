@@ -50,6 +50,18 @@ const SENSOR_DEFS = [
     "mdi:cash-check",
   ],
   [
+    "monthly_limit_percent_used",
+    "OpenRouter Monthly Limit Used",
+    "%",
+    "mdi:chart-donut",
+  ],
+  [
+    "monthly_limit_percent_remaining",
+    "OpenRouter Monthly Limit Remaining",
+    "%",
+    "mdi:chart-donut-outline",
+  ],
+  [
     "key_limit_reset",
     "OpenRouter Key Limit Reset",
     null,

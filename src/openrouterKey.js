@@ -1,5 +1,13 @@
 const KEY_URL = "https://openrouter.ai/api/v1/key";
 
+function percentageOfLimit(usage, limit) {
+  if (!Number.isFinite(usage) || !Number.isFinite(limit) || limit <= 0) {
+    return null;
+  }
+
+  return Number(((usage / limit) * 100).toFixed(2));
+}
+
 function normalizeKeyInfo(raw) {
   const data = raw?.data ?? raw;
   if (!data) return null;
@@ -57,6 +65,7 @@ export async function fetchOpenrouterKey(config) {
 
 export function flattenForMqtt(snapshot) {
   const k = snapshot.key;
+  const monthlyLimitPercentUsed = percentageOfLimit(k.usage_monthly, k.limit);
 
   return {
     source: snapshot.source,
@@ -70,5 +79,10 @@ export function flattenForMqtt(snapshot) {
     key_limit: k.limit,
     key_limit_remaining: k.limit_remaining,
     key_limit_reset: k.limit_reset,
+    monthly_limit_percent_used: monthlyLimitPercentUsed,
+    monthly_limit_percent_remaining:
+      monthlyLimitPercentUsed == null
+        ? null
+        : Number((100 - monthlyLimitPercentUsed).toFixed(2)),
   };
 }

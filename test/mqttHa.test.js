@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createMqttClient } from "../src/mqttHa.js";
+import { flattenForMqtt } from "../src/openrouterKey.js";
 
 test("createMqttClient accepts the MQTT configuration object", () => {
   const client = createMqttClient({
@@ -20,4 +21,46 @@ test("createMqttClient accepts the MQTT configuration object", () => {
   } finally {
     client.end();
   }
+});
+
+test("flattenForMqtt calculates monthly limit percentages", () => {
+  const state = flattenForMqtt({
+    source: "openrouter_api",
+    captured_at: "2026-08-05T00:00:00.000Z",
+    key: {
+      label: "monthly-key",
+      is_free_tier: false,
+      usage: 30,
+      usage_daily: 2,
+      usage_weekly: 10,
+      usage_monthly: 12.5,
+      limit: 50,
+      limit_remaining: 20,
+      limit_reset: null,
+    },
+  });
+
+  assert.equal(state.monthly_limit_percent_used, 25);
+  assert.equal(state.monthly_limit_percent_remaining, 75);
+});
+
+test("flattenForMqtt omits monthly limit percentages without a positive limit", () => {
+  const state = flattenForMqtt({
+    source: "openrouter_api",
+    captured_at: "2026-08-05T00:00:00.000Z",
+    key: {
+      label: "unlimited-key",
+      is_free_tier: false,
+      usage: 30,
+      usage_daily: 2,
+      usage_weekly: 10,
+      usage_monthly: 12.5,
+      limit: null,
+      limit_remaining: null,
+      limit_reset: null,
+    },
+  });
+
+  assert.equal(state.monthly_limit_percent_used, null);
+  assert.equal(state.monthly_limit_percent_remaining, null);
 });
